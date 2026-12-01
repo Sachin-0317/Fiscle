@@ -1,0 +1,48 @@
+{# Shared building blocks. Every labelled value is wrapped by f(): the renderer reads these spans' boxes. #}
+{% macro f(name, text, line=None) -%}
+<span data-field="{{ name }}"{% if line is not none %} data-line="{{ line }}"{% endif %}>{{ text }}</span>
+{%- endmacro %}
+
+{% macro cell(key, l, i, d) -%}
+{%- if key == 'no' -%}{{ i + 1 }}
+{%- elif key == 'item' -%}{{ f('item_name', l.item_name, i) }}
+{%- elif key == 'qty' -%}{{ f('quantity', l.qty|int, i) }}
+{%- elif key == 'unit' -%}{{ f('unit', l.unit|unit_label(d.template), i) }}
+{%- elif key == 'rate' -%}&#8377; {{ f('rate', l.rate|money, i) }}
+{%- elif key == 'gst' -%}{{ f('gst_rate', l.gst_rate ~ '%', i) }}
+{%- elif key == 'amount' -%}&#8377; {{ f('line_total', l.line_total|money, i) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro lines_table(d, cols, cls='') -%}
+<table class="lines {{ cls }}">
+  <thead><tr>
+  {%- for key, label in cols if d.show_prices or key in ('no', 'item', 'qty', 'unit') %}<th>{{ label }}</th>{% endfor -%}
+  </tr></thead>
+  <tbody>
+  {%- for l in d.lines %}
+  {%- set i = loop.index0 %}
+  <tr>
+    {%- for key, label in cols if d.show_prices or key in ('no', 'item', 'qty', 'unit') %}
+    <td class="c-{{ key }}">{{ cell(key, l, i, d) }}</td>
+    {%- endfor %}
+  </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro %}
+
+{% macro totals(d, cls='') -%}
+{%- if d.show_prices -%}
+<table class="totals {{ cls }}">
+  <tr><td>Sub Total</td><td>&#8377; {{ f('subtotal', d.totals.subtotal|money) }}</td></tr>
+  {%- if d.totals.igst > 0 %}
+  <tr><td>IGST</td><td>&#8377; {{ f('igst', d.totals.igst|money) }}</td></tr>
+  {%- else %}
+  <tr><td>CGST</td><td>&#8377; {{ f('cgst', d.totals.cgst|money) }}</td></tr>
+  <tr><td>SGST</td><td>&#8377; {{ f('sgst', d.totals.sgst|money) }}</td></tr>
+  {%- endif %}
+  <tr class="grand"><td>Grand Total</td><td>&#8377; {{ f('grand_total', d.totals.grand_total|money) }}</td></tr>
+</table>
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,21 @@
+{% from '_macros.html.j2' import f, lines_table, totals %}
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0 }
+body { font-family: Arial, sans-serif; font-size: 11px; margin: 0; padding: 40px 44px; color: #111 }
+h1 { font-size: 20px; margin: 0 0 4px 0 } .top { display: flex; justify-content: space-between; border-bottom: 2px solid #333; padding-bottom: 10px }
+.meta td { padding: 2px 8px 2px 0 } table.lines { width: 100%; border-collapse: collapse; margin-top: 22px }
+table.lines th { background: #e8e8e8; text-align: left; padding: 6px 8px; border: 1px solid #999 }
+table.lines td { padding: 6px 14px 6px 8px; border: 1px solid #bbb } .c-qty, .c-rate, .c-amount { text-align: right }
+table.totals { margin: 18px 0 0 auto; border-collapse: collapse } table.totals td { padding: 4px 10px } table.totals td + td { text-align: right }
+.grand td { font-weight: bold; border-top: 2px solid #333 } .party { margin-top: 14px; display: flex; gap: 60px }
+</style></head><body>
+<div class="top"><div><h1>{{ f('supplier_name', d.supplier.name) }}</h1>
+<div>{{ d.supplier.address }}, {{ d.supplier.city }}, {{ d.supplier.state }}</div><div>GSTIN: {{ d.supplier.gstin }}</div></div>
+<div><h1>{{ f('document_type', d.doc_type|doc_title) }}</h1><table class="meta">
+<tr><td>No.</td><td>{{ f('document_no', d.doc_no) }}</td></tr>
+{%- if d.po_reference %}<tr><td>PO Ref</td><td>{{ f('po_reference', d.po_reference) }}</td></tr>{% endif %}
+<tr><td>Date</td><td>{{ f('date', d|date_text) }}</td></tr></table></div></div>
+<div class="party"><div><b>Bill To</b><br>{{ d.buyer.name }}<br>{{ d.buyer.city }}, {{ d.buyer.state }}<br>GSTIN: {{ d.buyer.gstin }}</div></div>
+{{ lines_table(d, [('no','#'),('item','Item Description'),('qty','Qty'),('unit','Unit'),('rate','Rate'),('gst','GST'),('amount','Amount')]) }}
+{{ totals(d) }}
+</body></html>

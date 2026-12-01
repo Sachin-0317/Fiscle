@@ -1,0 +1,19 @@
+{% from '_macros.html.j2' import f, lines_table, totals %}
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0 }
+body { font-family: Consolas, 'Courier New', monospace; font-size: 10.5px; margin: 0; padding: 30px 34px; color: #111 }
+.bar { background: #222; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center }
+.bar h1 { margin: 0; font-size: 15px } .info { display: flex; gap: 24px; margin: 12px 0; padding: 8px; border: 1px dashed #666 } .info div { line-height: 1.7 }
+.layout { display: flex; gap: 18px; align-items: flex-start } .side { width: 190px }
+table.lines { flex: 1; width: 100%; border-collapse: collapse } table.lines th { background: #444; color: #fff; padding: 5px 7px; text-align: left }
+table.lines td { padding: 5px 12px 5px 7px; border-bottom: 1px solid #aaa } .c-qty, .c-rate, .c-amount { text-align: right }
+table.totals { width: 100%; border-collapse: collapse; border: 1px solid #222 } table.totals td { padding: 4px 8px } table.totals td + td { text-align: right }
+.grand td { background: #ddd; font-weight: bold }
+</style></head><body>
+<div class="bar"><h1>{{ f('supplier_name', d.supplier.name) }}</h1><div>{{ f('document_type', d.doc_type|doc_title) }}</div></div>
+<div class="info"><div>Doc: {{ f('document_no', d.doc_no) }}<br>Date: {{ f('date', d|date_text) }}
+{%- if d.po_reference %}<br>PO: {{ f('po_reference', d.po_reference) }}{% endif %}</div>
+<div>{{ d.supplier.address }}<br>{{ d.supplier.city }}, {{ d.supplier.state }}<br>GSTIN {{ d.supplier.gstin }}</div><div>Ship to: {{ d.buyer.name }}<br>{{ d.buyer.city }}</div></div>
+<div class="layout"><div class="side">{{ totals(d) }}</div>
+{{ lines_table(d, [('item','Item'),('qty','Qty'),('unit','Unit'),('rate','Rate'),('gst','GST'),('amount','Amt')]) }}</div>
+</body></html>

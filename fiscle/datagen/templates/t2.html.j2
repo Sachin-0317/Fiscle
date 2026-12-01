@@ -1,0 +1,20 @@
+{% from '_macros.html.j2' import f, lines_table, totals %}
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0 }
+body { font-family: Verdana, sans-serif; font-size: 10.5px; margin: 0; padding: 36px 40px; color: #222 }
+.head { text-align: center; border: 2px solid #1d4e89; padding: 12px } .head h1 { margin: 0; font-size: 19px; color: #1d4e89 }
+.title { text-align: center; font-size: 15px; letter-spacing: 3px; margin: 14px 0 }
+.meta { display: flex; justify-content: space-between; margin-bottom: 10px } .meta div { line-height: 1.7 }
+table.lines { width: 100%; border-collapse: collapse } table.lines th { background: #1d4e89; color: #fff; padding: 7px 8px; text-align: left }
+table.lines td { padding: 7px 16px 7px 8px; border-bottom: 1px solid #ccc } .c-qty, .c-rate, .c-amount { text-align: right }
+table.totals { margin: 16px 0 0 auto; width: 260px; border: 1px solid #1d4e89; border-collapse: collapse } table.totals td { padding: 5px 10px }
+table.totals td + td { text-align: right } .grand td { background: #dce8f5; font-weight: bold }
+</style></head><body>
+<div class="head"><h1>{{ f('supplier_name', d.supplier.name) }}</h1>{{ d.supplier.address }}, {{ d.supplier.city }} &middot; GSTIN {{ d.supplier.gstin }}</div>
+<div class="title">{{ f('document_type', d.doc_type|doc_title) }}</div>
+<div class="meta"><div>Document No: {{ f('document_no', d.doc_no) }}<br>Date: {{ f('date', d|date_text) }}
+{%- if d.po_reference %}<br>Against PO: {{ f('po_reference', d.po_reference) }}{% endif %}</div>
+<div>To: {{ d.buyer.name }}<br>{{ d.buyer.city }}<br>GSTIN {{ d.buyer.gstin }}</div></div>
+{{ lines_table(d, [('item','Product'),('unit','UoM'),('qty','Quantity'),('rate','Price'),('gst','Tax'),('amount','Total')]) }}
+{{ totals(d) }}
+</body></html>

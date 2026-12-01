@@ -1,0 +1,19 @@
+{% from '_macros.html.j2' import f, lines_table, totals %}
+<!doctype html><html><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 0 }
+body { font-family: Tahoma, sans-serif; font-size: 11px; margin: 0; padding: 34px 40px; color: #1a1a1a }
+.grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px } .supplier h1 { font-size: 18px; margin: 0 0 6px 0 }
+.box { border: 1px solid #555; padding: 10px; line-height: 1.8 } .box h2 { margin: 0 0 6px 0; font-size: 14px }
+table.lines { width: 100%; border-collapse: collapse; margin-top: 26px } table.lines th { border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 6px 8px; text-align: left }
+table.lines td { padding: 6px 16px 6px 8px; border-bottom: 1px dotted #888 } .c-qty, .c-rate, .c-amount { text-align: right }
+table.totals { margin: 16px 0 0 auto; border-collapse: collapse } table.totals td { padding: 3px 12px } table.totals td + td { text-align: right }
+.grand td { font-weight: bold; border-top: 1px solid #000; border-bottom: 3px double #000 } .foot { margin-top: 40px; color: #666 }
+</style></head><body>
+<div class="grid"><div class="supplier"><h1>{{ f('supplier_name', d.supplier.name) }}</h1>{{ d.supplier.address }}<br>{{ d.supplier.city }}, {{ d.supplier.state }}<br>GSTIN: {{ d.supplier.gstin }}
+<p>Buyer: {{ d.buyer.name }}, {{ d.buyer.city }}</p></div>
+<div class="box"><h2>{{ f('document_type', d.doc_type|doc_title) }}</h2>No: {{ f('document_no', d.doc_no) }}<br>Date: {{ f('date', d|date_text) }}
+{%- if d.po_reference %}<br>PO No: {{ f('po_reference', d.po_reference) }}{% endif %}</div></div>
+{{ lines_table(d, [('no','Sr'),('item','Description'),('qty','Qty'),('unit','UoM'),('rate','Price'),('gst','GST%'),('amount','Value')]) }}
+{{ totals(d) }}
+<div class="foot">This is a computer generated document.</div>
+</body></html>

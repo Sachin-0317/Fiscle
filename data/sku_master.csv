@@ -1,0 +1,44 @@
+sku_id,canonical_name,brand,category,pack_size,size_label,hsn,gst_rate,base_price
+SKU0001,Coca-Cola Soft Drink 500ml,Coca-Cola,Beverages,24,500ml,2202,28,20.0
+SKU0002,Coca-Cola Soft Drink 1L,Coca-Cola,Beverages,12,1L,2202,28,38.0
+SKU0003,Coca-Cola Soft Drink 2L,Coca-Cola,Beverages,9,2L,2202,28,85.0
+SKU0004,Pepsi Soft Drink 500ml,Pepsi,Beverages,24,500ml,2202,28,20.0
+SKU0005,Pepsi Soft Drink 1.25L,Pepsi,Beverages,12,1.25L,2202,28,55.0
+SKU0006,Sprite Lemon Drink 500ml,Sprite,Beverages,24,500ml,2202,28,20.0
+SKU0007,Sprite Lemon Drink 2L,Sprite,Beverages,9,2L,2202,28,85.0
+SKU0008,Bisleri Mineral Water 500ml,Bisleri,Beverages,24,500ml,2201,18,8.0
+SKU0009,Bisleri Mineral Water 1L,Bisleri,Beverages,12,1L,2201,18,15.0
+SKU0010,Bisleri Mineral Water 2L,Bisleri,Beverages,9,2L,2201,18,28.0
+SKU0011,Tropicana Mixed Fruit Juice 200ml,Tropicana,Beverages,24,200ml,2009,12,18.0
+SKU0012,Tropicana Mixed Fruit Juice 1L,Tropicana,Beverages,12,1L,2009,12,110.0
+SKU0013,Parle-G Glucose Biscuits 100g,Parle-G,Biscuits,60,100g,1905,18,5.0
+SKU0014,Parle-G Glucose Biscuits 250g,Parle-G,Biscuits,24,250g,1905,18,22.0
+SKU0015,Britannia Good Day Biscuits 100g,Britannia,Biscuits,48,100g,1905,18,10.0
+SKU0016,Britannia Good Day Biscuits 200g,Britannia,Biscuits,24,200g,1905,18,30.0
+SKU0017,Britannia Marie Gold 250g,Britannia,Biscuits,24,250g,1905,18,28.0
+SKU0018,Oreo Cream Biscuits 120g,Oreo,Biscuits,36,120g,1905,18,30.0
+SKU0019,Maggi Instant Noodles 70g,Maggi,Food,48,70g,1902,18,14.0
+SKU0020,Maggi Instant Noodles 280g,Maggi,Food,24,280g,1902,18,56.0
+SKU0021,Aashirvaad Whole Wheat Atta 1kg,Aashirvaad,Staples,20,1kg,1101,5,52.0
+SKU0022,Aashirvaad Whole Wheat Atta 5kg,Aashirvaad,Staples,4,5kg,1101,5,245.0
+SKU0023,Fortune Sunflower Oil 1L,Fortune,Staples,12,1L,1512,5,135.0
+SKU0024,Fortune Sunflower Oil 5L,Fortune,Staples,4,5L,1512,5,660.0
+SKU0025,Tata Salt 1kg,Tata,Staples,25,1kg,2501,0,24.0
+SKU0026,Tata Tea Premium Tea 250g,Tata Tea,Staples,24,250g,0902,5,120.0
+SKU0027,Tata Tea Premium Tea 500g,Tata Tea,Staples,12,500g,0902,5,235.0
+SKU0028,Nescafe Classic Coffee 50g,Nescafe,Staples,24,50g,2101,18,165.0
+SKU0029,Nescafe Classic Coffee 100g,Nescafe,Staples,12,100g,2101,18,310.0
+SKU0030,Amul Butter 100g,Amul,Dairy,40,100g,0405,12,56.0
+SKU0031,Amul Butter 500g,Amul,Dairy,20,500g,0405,12,275.0
+SKU0032,Amul Cheese Slices 200g,Amul,Dairy,24,200g,0406,12,130.0
+SKU0033,Dettol Hand Wash 200ml,Dettol,Personal Care,24,200ml,3401,18,99.0
+SKU0034,Dettol Hand Wash 750ml,Dettol,Personal Care,12,750ml,3401,18,189.0
+SKU0035,Lifebuoy Soap 100g,Lifebuoy,Personal Care,72,100g,3401,18,32.0
+SKU0036,Dove Shampoo 340ml,Dove,Personal Care,12,340ml,3305,18,295.0
+SKU0037,Colgate Toothpaste 100g,Colgate,Personal Care,48,100g,3306,18,58.0
+SKU0038,Colgate Toothpaste 200g,Colgate,Personal Care,24,200g,3306,18,105.0
+SKU0039,Surf Excel Detergent Powder 1kg,Surf Excel,Home Care,12,1kg,3402,18,130.0
+SKU0040,Surf Excel Detergent Powder 500g,Surf Excel,Home Care,24,500g,3402,18,70.0
+SKU0041,Vim Dishwash Liquid 500ml,Vim,Home Care,24,500ml,3402,18,105.0
+SKU0042,Harpic Toilet Cleaner 500ml,Harpic,Home Care,24,500ml,3808,18,95.0
+SKU0043,Kissan Tomato Ketchup 500g,Kissan,Food,24,500g,2103,12,105.0
