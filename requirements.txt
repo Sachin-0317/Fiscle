@@ -1,0 +1,12 @@
+# Stage 0 core
+pyyaml>=6.0
+pytest>=8.0
+pandas>=2.0
+numpy>=1.24,<2.0
+
+# Added in later stages (installed when the stage needs them):
+# Stage 1: jinja2, faker, pdfplumber, pymupdf, augraphy, opencv-python, playwright
+# Stage 2: rapidfuzz, pytesseract, python-doctr (or paddleocr)
+# Stage 3: torch, transformers, datasets, seqeval
+# Stage 4: sentence-transformers
+# Stage 7: fastapi, uvicorn, streamlit, python-multipart

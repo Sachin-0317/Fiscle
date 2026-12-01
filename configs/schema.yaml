@@ -1,0 +1,27 @@
+# Fiscle locked field schema. Reused by datagen, extraction, rules and evaluation.
+# Do not add fields without an explicit decision.
+document_types: [PO, GRN, INVOICE]
+
+units: [piece, case, carton, box, kg, litre]
+
+header:
+  - supplier_name
+  - document_type
+  - document_no
+  - po_reference
+  - date
+
+line_item:
+  - item_name
+  - quantity
+  - unit
+  - rate
+  - line_total
+
+tax_and_totals:
+  - gst_rate
+  - cgst
+  - sgst
+  - igst
+  - subtotal
+  - grand_total

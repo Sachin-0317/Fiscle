@@ -1,0 +1,24 @@
+paths:
+  sku_master: data/sku_master.csv
+  synthetic_dir: data/synthetic
+  real_style_dir: data/real_style
+  db: data/fiscle.db
+  results_dir: results
+
+tolerances:
+  rounding_rupees: 1.0        # absolute difference treated as rounding, not a discrepancy
+  price_pct: 0.5              # percent difference allowed vs agreed rate
+  quantity_units: 0           # units of difference allowed
+
+gst:
+  valid_slabs: [0, 5, 12, 18, 28]
+
+models:
+  layout: microsoft/layoutlmv3-base
+  embedding: sentence-transformers/all-MiniLM-L6-v2
+
+templates:
+  train: [1, 2, 3]
+  test_unseen: [4, 5]
+
+seed: 42
