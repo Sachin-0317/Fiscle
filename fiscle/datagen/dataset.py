@@ -18,7 +18,8 @@ from faker import Faker
 def _split(template: int, set_id: int, train: list[int]) -> str:
     if template not in train:
         return "test_unseen"
-    return "test_seen" if set_id % 5 == 0 else "train"
+    # templates cycle every 5 sets, so pick every 5th *cycle* (not every 5th set) as seen-template test data
+    return "test_seen" if ((set_id - 1) // 5) % 5 == 0 else "train"
 
 
 def _dump(path: Path, obj: object) -> None:

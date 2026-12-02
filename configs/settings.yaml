@@ -10,6 +10,12 @@ tolerances:
   price_pct: 0.5              # percent difference allowed vs agreed rate
   quantity_units: 0           # units of difference allowed
 
+matching:
+  fuzzy_threshold: 80         # RapidFuzz WRatio score (0-100) needed to accept a product match
+
+ocr:
+  engine: doctr               # doctr | tesseract
+
 gst:
   valid_slabs: [0, 5, 12, 18, 28]
 

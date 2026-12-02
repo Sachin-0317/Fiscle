@@ -101,7 +101,7 @@ def test_template_holdout(data):
     _, manifest, _ = data
     assert {m["template"] for m in manifest if m["split"] == "test_unseen"} <= {4, 5}
     assert {m["template"] for m in manifest if m["split"] != "test_unseen"} <= {1, 2, 3}
-    assert {m["split"] for m in manifest} >= {"train", "test_unseen"}
+    assert {m["split"] for m in manifest} == {"train", "test_seen", "test_unseen"}
 
 
 def test_documents_internally_consistent(data):
