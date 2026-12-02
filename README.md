@@ -27,5 +27,29 @@ Each set has a PO, a GRN and one or two invoices. Each document comes as a PDF p
 Templates 1-3 are used for training and seen-template testing; templates 4-5 are held out as unseen.
 Word labels come from the clean PDF, before any skew or noise. Skew boxes are transformed with the same rotation matrix as the pixels; Augraphy noise does not move pixels.
 
+## Baselines A and B and evaluation (Stage 2)
+```powershell
+python scripts\run_eval.py --systems A B              # all 156 test sets x 3 qualities (~30 min first time, OCR is cached)
+python scripts\run_eval.py --systems A B --limit 3    # quick smoke run
+python scripts\run_eval.py --systems A B --ocr tesseract   # needs Tesseract: winget install UB-Mannheim.TesseractOCR
+```
+- OCR: docTR (`db_mobilenet_v3_large` + `crnn_mobilenet_v3_small`, CPU) after a projection-profile deskew. OCR output is cached in `results\ocr_cache`; raw predictions go to `results\raw`.
+- A = OCR + regex extraction + exact string match to the SKU master. B = same extraction + RapidFuzz match. Both use a naive reconciler (`fiscle\rules\baseline.py`) that does not convert units; the real rule engine arrives in Stage 5.
+- The regex header keywords were written from templates 1-3 only, so templates 4-5 are genuinely unseen.
+- Metrics: field-level F1 (multiset of doc type / field / value tuples), product-match accuracy (rows aligned by Hungarian assignment, then SKU id compared), discrepancy precision/recall on (type, SKU). Tables are written to `results\eval_*.csv` and `.md`.
+
+## LayoutLMv3 extraction (Stage 3)
+Training needs a GPU, so it runs on a free Colab T4. No trained-model metrics are reported until you have trained one.
+```powershell
+python scripts\build_layout_dataset.py                 # data\layoutlm\{train,test_seen,test_unseen}.jsonl (true words, boxes 0-1000, BIO labels)
+python scripts\make_colab_bundle.py                    # fiscle_colab_bundle.zip -> upload to Google Drive
+# open notebooks\train_layoutlmv3_colab.ipynb in Colab; download 'final' to checkpoints\layoutlmv3\final
+python scripts\extract_one.py --model checkpoints\layoutlmv3\final --image data\synthetic\set_0001\2_INVOICE.clean.jpg
+python scripts\eval_extraction.py --model checkpoints\layoutlmv3\final --limit 20
+```
+- Label sets: `small` (8 fields, start on template 1) and `full` (all 16 schema fields). Training uses the true words from Stage 1 on templates 1-3; templates 4-5 are never seen.
+- `eval_extraction.py` reports OCR errors (word recall), extraction errors (entity F1 on the true words) and end-to-end field F1 (OCR words) in separate columns.
+- The code path (dataset, training, save, load, inference) is tested on a tiny randomly initialised model in `tests\test_layout.py`; that test proves plumbing, not accuracy.
+
 ## Architecture, training, evaluation, app
 To be written in later stages.
