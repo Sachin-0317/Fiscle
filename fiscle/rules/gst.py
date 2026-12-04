@@ -2,7 +2,8 @@
 
 * rate: each line's GST rate must equal the rate for the SKU's HSN code in the SKU master;
 * type: supplier and buyer in the same state (first two GSTIN digits) -> CGST + SGST (equal halves),
-  different states -> IGST only. The first GSTIN on the document is the supplier's, the second the buyer's;
+  different states -> IGST only. The first GSTIN on the document is the supplier's; the buyer's state is the
+  configured one (or the second GSTIN when none is configured);
 * arithmetic: printed tax must equal the sum of line total x line rate, within the rounding tolerance.
 """
 from __future__ import annotations
@@ -10,7 +11,9 @@ from __future__ import annotations
 from fiscle.rules.common import Finding, Master, inr
 
 
-def check_gst(inv: list[dict], master: Master, tol: float) -> list[Finding]:
+def check_gst(inv: list[dict], master: Master, tol: float, buyer_state: str | None = None) -> list[Finding]:
+    """`buyer_state` is the 2-digit state code of the business running Fiscle (settings `gst.buyer_state_code`).
+    If it is not configured, the second GSTIN printed on the invoice is used as the buyer's."""
     out: list[Finding] = []
     for d in inv:
         no = d.get("document_no")
@@ -24,8 +27,9 @@ def check_gst(inv: list[dict], master: Master, tol: float) -> list[Finding]:
                                    f"{inr(abs(impact))}."))
         cgst, sgst, igst = (d.get(k) or 0.0 for k in ("cgst", "sgst", "igst"))
         gstins = d.get("gstins") or []
-        if len(gstins) >= 2 and (cgst or sgst or igst):
-            intra = gstins[0][:2] == gstins[1][:2]
+        buyer = buyer_state or (gstins[1][:2] if len(gstins) >= 2 else None)
+        if gstins and buyer and (cgst or sgst or igst):
+            intra = gstins[0][:2] == buyer
             if intra and igst:
                 out.append(Finding("GST_TYPE_WRONG", None, None, no, "CGST+SGST", "IGST", 0.0,
                                    "Supplier and buyer are in the same state, so CGST and SGST apply, but the invoice "

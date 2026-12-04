@@ -201,6 +201,18 @@ def test_tax_arithmetic():
     assert "CGST" in one(f, "TAX_ARITHMETIC_MISMATCH").explanation
 
 
+def test_buyer_state_comes_from_settings_when_the_buyer_gstin_is_not_printed():
+    """Regression: template 3 prints only the supplier's GSTIN, which used to disable the intra/inter-state check."""
+    wrong = invoice([ln("S1", 100)], intra=False)               # IGST charged
+    wrong["gstins"] = [SUP]                                     # supplier state 33 == configured buyer state 33
+    assert one(run(wrong), "GST_TYPE_WRONG").expected == "CGST+SGST"
+    no_setting = {**CFG, "gst": {k: v for k, v in CFG["gst"].items() if k != "buyer_state_code"}}
+    assert "GST_TYPE_WRONG" not in kinds(reconcile([wrong], MASTER, no_setting))     # nothing to compare: no guess
+    inter = invoice([ln("S1", 100)], intra=True)                # CGST+SGST charged by a supplier in another state
+    inter["gstins"] = [OTHER]
+    assert one(run(inter), "GST_TYPE_WRONG").expected == "IGST"
+
+
 def test_missing_gstins_skip_the_type_check_instead_of_guessing():
     d = invoice([ln("S1", 100)], intra=False)
     d["gstins"] = []

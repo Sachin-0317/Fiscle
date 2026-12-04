@@ -30,7 +30,7 @@ def reconcile(docs: list[dict], master: pd.DataFrame, cfg: dict | None = None) -
     findings += check_quantities(po, grn, inv, m, tol["quantity_units"])
     findings += check_prices(po, inv, m, tol["price_pct"])
     findings += check_totals(inv, tol["rounding_rupees"])
-    findings += check_gst(inv, m, tol["rounding_rupees"])
+    findings += check_gst(inv, m, tol["rounding_rupees"], (cfg.get("gst") or {}).get("buyer_state_code"))
     for d in inv:                                # lines we could not verify at all (no SKU match)
         for i, line in enumerate(d["lines"], 1):
             if not m.known(line.get("sku_id")):

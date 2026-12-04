@@ -1,0 +1,117 @@
+{
+ "created_utc": "2026-12-04T17:42:27+00:00",
+ "git_commit": "4bce416894b9605403b9f6a5bd7523370fbaef1c",
+ "git_dirty_files": [
+  "gitignore",
+  "README.md",
+  "configs/settings.yaml",
+  "fiscle/datagen/dataset.py",
+  "fiscle/datagen/render.py",
+  "fiscle/evaluation/oracle.py",
+  "fiscle/evaluation/runner.py",
+  "fiscle/extraction/infer.py",
+  "fiscle/ocr/engine.py",
+  "fiscle/pipeline/baselines.py",
+  "fiscle/rules/engine.py",
+  "fiscle/rules/gst.py",
+  "notebooks/train_layoutlmv3_colab.ipynb",
+  "scripts/eval_extraction.py",
+  "scripts/make_colab_bundle.py",
+  "scripts/run_eval.py",
+  "tests/test_baselines.py",
+  "tests/test_datagen.py",
+  "tests/test_layout.py",
+  "tests/test_rules.py",
+  "fiscle/datagen/templates/t6.html.j2",
+  "fiscle/datagen/templates/t7.html.j2",
+  "fiscle/datagen/templates/t8.html.j2",
+  "fiscle/evaluation/holdout.py",
+  "fiscle/pipeline/systems.py",
+  "results/eval_ABCARBRCR_doctr.csv",
+  "results/eval_ABCARBRCR_doctr.md",
+  "results/eval_extraction.csv",
+  "results/gen_v2.err",
+  "results/gen_v2.log",
+  "tests/test_holdout.py",
+  "tests/test_pipeline.py"
+ ],
+ "systems_run": [
+  "A",
+  "B",
+  "C",
+  "A+R",
+  "B+R",
+  "C+R"
+ ],
+ "systems_skipped": {},
+ "ocr_engine": "doctr",
+ "qualities": [
+  "clean",
+  "skewed",
+  "noisy"
+ ],
+ "limit_per_group": null,
+ "test_sets": 156,
+ "data_dir": "E:\\Fiscle\\data\\synthetic",
+ "excluded_training_overlap": {
+  "datasets": [],
+  "sets_dropped": 0
+ },
+ "dataset_manifest_sha256": "7852bdcb03af3d67a6d1fbb895412062a85a03bc4551f93d49b9dd4c34a1b28a",
+ "checkpoint": null,
+ "settings": {
+  "paths": {
+   "sku_master": "data/sku_master.csv",
+   "synthetic_dir": "data/synthetic",
+   "real_style_dir": "data/real_style",
+   "db": "data/fiscle.db",
+   "results_dir": "results"
+  },
+  "tolerances": {
+   "rounding_rupees": 1.0,
+   "price_pct": 0.5,
+   "quantity_units": 0
+  },
+  "severity": {
+   "high_rupees": 1000,
+   "low_rupees": 100
+  },
+  "matching": {
+   "fuzzy_threshold": 80,
+   "fuzzy_plus_threshold": 75,
+   "embedding_threshold": 0.6
+  },
+  "ocr": {
+   "engine": "doctr"
+  },
+  "gst": {
+   "valid_slabs": [
+    0,
+    5,
+    12,
+    18,
+    28
+   ],
+   "buyer_state_code": "33"
+  },
+  "models": {
+   "layout": "microsoft/layoutlmv3-base",
+   "embedding": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "templates": {
+   "train": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8
+   ],
+   "test_unseen": [
+    4,
+    5
+   ]
+  },
+  "seed": 42
+ }
+}

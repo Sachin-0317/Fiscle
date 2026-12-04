@@ -27,6 +27,7 @@ ocr:
 
 gst:
   valid_slabs: [0, 5, 12, 18, 28]
+  buyer_state_code: "33"      # state of the business running Fiscle (first 2 GSTIN digits); 33 = Tamil Nadu in the synthetic data
 
 models:
   layout: microsoft/layoutlmv3-base

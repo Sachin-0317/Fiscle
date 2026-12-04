@@ -13,4 +13,5 @@ def doc_to_parsed(doc: dict) -> dict:
     return {"doc_type": doc["doc_type"], "document_no": doc["doc_no"], "po_reference": doc["po_reference"] or None,
             "lines": lines, "subtotal": t.get("subtotal"), "grand_total": t.get("grand_total"),
             **{k: (t.get(k) if k in printed else None) for k in ("cgst", "sgst", "igst")},
-            "gstins": [doc["supplier"]["gstin"], doc["buyer"]["gstin"]]}
+            # only the supplier's GSTIN is read from the page: not every template prints the buyer's
+            "gstins": [doc["supplier"]["gstin"]]}

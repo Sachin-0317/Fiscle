@@ -75,5 +75,34 @@ pytest tests\test_rules.py
 - `severity.py`: HIGH / MEDIUM / LOW / INFO from the finding type and rupee impact (`severity.*` in settings). The learned cause classifier is not built (first on the cut list).
 Every finding has type, line, expected, actual, rupee impact (pre-tax, positive = overbilled), severity and a plain-language explanation. INFO findings (partial shipment, no GRN, unmatched line) are notes, not discrepancies.
 
+## Full pipeline and evaluation (Stage 6)
+All systems share one interface (`fiscle\pipeline\systems.py`): OCR -> extractor -> product matcher -> reconciler.
+
+| system | extractor | product matcher | reconciler |
+|---|---|---|---|
+| A | regex | exact string | naive |
+| B | regex | RapidFuzz | naive |
+| C | regex | MiniLM embeddings | naive |
+| D | LayoutLMv3 | MiniLM embeddings | full rule engine |
+| A+R, B+R, C+R | as A, B, C | as A, B, C | full rule engine (ablation) |
+
+The `+R` rows separate how much of the gain comes from the rule engine and how much from the extractor. System D needs a trained checkpoint; without one `run_eval.py` prints why it was skipped and reports nothing for it.
+
+### Reproduce the results table
+```powershell
+py -3.11 -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
+python scripts\generate_data.py --n 300            # seeded (settings: seed), writes data\synthetic and the split manifest
+python scripts\run_eval.py --systems A B C A+R B+R C+R          # first run OCRs ~1500 images with docTR (~40 min CPU), then cached
+python scripts\run_eval.py --systems A B C D A+R B+R C+R        # adds D once checkpoints\layoutlmv3\final exists (Colab notebook)
+```
+**Scoring D honestly.** Datasets generated with the same seed share documents (same suppliers, numbers and items, rendered in different templates), so a checkpoint trained on one dataset memorises content from the other's test sets. When D was trained on `data\synthetic_v2`, score it with
+```powershell
+python scripts\run_eval.py --systems A B C D A+R B+R C+R --exclude-training-overlap data\synthetic_v2
+```
+which drops every test set whose content appears in that dataset's train or `test_seen` split (`results\eval_*_holdout.*`). The remainder is small, so read those numbers with wide error bars.
+
+Outputs: `results\eval_<systems>_<ocr>.csv` and `.md` (split by quality clean/skewed/noisy and by seen vs unseen templates), `.manifest.json` (git commit, dataset hash, settings, systems run/skipped) and every raw prediction under `results\raw\<system>_<ocr>\<quality>\<set>.json`. `scripts\eval_rules_oracle.py` and `scripts\eval_matching.py` isolate the rule engine and the matchers from OCR.
+Metrics are micro-averaged over the test sets; `n_set_runs` counts sets x qualities. The main dataset is synthetic.
+
 ## Architecture, training, evaluation, app
 To be written in later stages.
