@@ -29,13 +29,3 @@ def to_pieces(qty: float, unit: str, pack_size: int) -> float:
 def rate_per_piece(rate: float, unit: str, pack_size: int) -> float:
     """Price of one piece given a price per `unit`: 240 per case of 24 -> 10 per piece."""
     return rate / pieces_per_unit(unit, pack_size)
-
-
-def convert_qty(qty: float, from_unit: str, to_unit: str, pack_size: int) -> float:
-    """Convert a quantity between piece / case / carton / box."""
-    return to_pieces(qty, from_unit, pack_size) / pieces_per_unit(to_unit, pack_size)
-
-
-def same_pieces(qty_a: float, unit_a: str, qty_b: float, unit_b: str, pack_size: int, tol_pieces: float = 0) -> bool:
-    """True if two quantities in different units are equal within `tol_pieces` pieces."""
-    return abs(to_pieces(qty_a, unit_a, pack_size) - to_pieces(qty_b, unit_b, pack_size)) <= tol_pieces

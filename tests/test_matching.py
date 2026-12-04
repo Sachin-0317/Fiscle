@@ -6,7 +6,7 @@ import pytest
 from fiscle.datagen.sku import build_sku_master, name_variant
 from fiscle.matching.matchers import EmbeddingMatcher, NormalizedFuzzyMatcher
 from fiscle.matching.normalize import normalize_name, parse_size
-from fiscle.matching.units import (convert_qty, pieces_per_unit, rate_per_piece, same_pieces, to_pieces)
+from fiscle.matching.units import pieces_per_unit, rate_per_piece, to_pieces
 from fiscle.pipeline.baselines import build_matcher
 
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -70,9 +70,7 @@ def test_unit_conversion_examples():
     assert to_pieces(2, "carton", 12) == 24 and to_pieces(2, "box", 12) == 24
     assert rate_per_piece(240.0, "case", 24) == pytest.approx(10.0)
     assert rate_per_piece(10.0, "piece", 24) == 10.0
-    assert convert_qty(480, "piece", "case", 24) == 20 and convert_qty(2, "case", "piece", 12) == 24
-    assert same_pieces(20, "case", 480, "piece", 24) and not same_pieces(20, "case", 470, "piece", 24)
-    assert same_pieces(20, "case", 470, "piece", 24, tol_pieces=10)
+    assert to_pieces(20, "case", 24) == to_pieces(480, "piece", 24)         # 20 cases of 24 and 480 pieces are the same stock
 
 
 def test_unit_conversion_rejects_impossible_requests():

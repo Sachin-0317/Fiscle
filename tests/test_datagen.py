@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from fiscle.config import ROOT
 from fiscle.datagen.dataset import generate
 from fiscle.datagen.render import money
 from fiscle.datagen.sku import load_sku_master
