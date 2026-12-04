@@ -11,7 +11,12 @@ tolerances:
   quantity_units: 0           # units of difference allowed
 
 matching:
-  fuzzy_threshold: 80         # RapidFuzz WRatio score (0-100) needed to accept a product match
+  fuzzy_threshold: 80         # RapidFuzz WRatio score (0-100) needed to accept a product match (system B)
+  # Stage 4 thresholds. Reference: on TRAIN-split true text the lowest 1% of correct matches scored
+  # 85.5 (fuzzy) and 0.752 (embedding). Values sit below that with margin for OCR noise (a judgement
+  # call, not an optimum tuned on the test sets).
+  fuzzy_plus_threshold: 75
+  embedding_threshold: 0.6
 
 ocr:
   engine: doctr               # doctr | tesseract

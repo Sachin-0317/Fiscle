@@ -45,7 +45,11 @@ def build_matcher(name: str, master: pd.DataFrame):
         return ExactMatcher(master)
     if name == "B":
         return FuzzyMatcher(master, load_settings()["matching"]["fuzzy_threshold"])
-    raise NotImplementedError(f"System {name} is built in a later stage (C: Stage 4, D: Stages 3 and 6).")
+    if name == "C":                      # Stage 4: MiniLM embeddings + deterministic pack-size check
+        from fiscle.matching.matchers import EmbeddingMatcher
+        cfg = load_settings()
+        return EmbeddingMatcher(master, cfg["models"]["embedding"], cfg["matching"]["embedding_threshold"])
+    raise NotImplementedError(f"System {name} is built in a later stage (D: Stages 3 and 6).")
 
 
 def build_system(name: str, master: pd.DataFrame, engine: str, data_dir: Path) -> BaselineSystem:

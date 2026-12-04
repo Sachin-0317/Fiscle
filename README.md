@@ -51,5 +51,16 @@ python scripts\eval_extraction.py --model checkpoints\layoutlmv3\final --limit 2
 - `eval_extraction.py` reports OCR errors (word recall), extraction errors (entity F1 on the true words) and end-to-end field F1 (OCR words) in separate columns.
 - The code path (dataset, training, save, load, inference) is tested on a tiny randomly initialised model in `tests\test_layout.py`; that test proves plumbing, not accuracy.
 
+## Semantic SKU matching and unit conversion (Stage 4)
+```powershell
+python scripts\eval_matching.py                    # matcher ablation on the true item text of the test sets
+python scripts\run_eval.py --systems C             # system C end to end (reuses the OCR cache)
+```
+- `fiscle\matching\normalize.py`: lower-casing, punctuation, canonical sizes ("1 L" = "1000ml") and a size parser.
+- `fiscle\matching\matchers.py`: normalised RapidFuzz and `all-MiniLM-L6-v2` embedding matchers. When the text states a pack size, only SKUs with that size are candidates (a deterministic check, so "Amul Butter 500g" cannot match the 100g SKU).
+- `fiscle\matching\units.py`: case/carton/box <-> pieces using the SKU master pack size, for quantities and rates; kg/litre are not convertible to pieces and raise an error.
+- System C = OCR + regex extraction + embedding matching + the naive reconciler. Unit-aware reconciliation arrives with the rule engine (Stage 5).
+- Thresholds in `configs\settings.yaml` were set from the train split only (see the comment there). The name variants are synthetic and come from six spelling styles, so 100% on them does not predict real-world accuracy.
+
 ## Architecture, training, evaluation, app
 To be written in later stages.

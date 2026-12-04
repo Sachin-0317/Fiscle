@@ -1,0 +1,7 @@
+matcher,lines,accuracy,no_match,wrong_sku
+A: exact string,2358,0.34435962680237486,0.6556403731976251,0.0
+B: RapidFuzz (raw text),2358,0.9847328244274809,0.0,0.015267175572519083
+fuzzy + normalisation,2358,0.9847328244274809,0.0,0.015267175572519083
+fuzzy + normalisation + size check,2358,0.9974554707379135,0.0,0.002544529262086514
+embeddings (MiniLM),2358,1.0,0.0,0.0
+C: embeddings + size check,2358,1.0,0.0,0.0
