@@ -10,6 +10,10 @@ tolerances:
   price_pct: 0.5              # percent difference allowed vs agreed rate
   quantity_units: 0           # units of difference allowed
 
+severity:
+  high_rupees: 1000           # pre-tax rupee impact at or above this is always HIGH
+  low_rupees: 100             # a MEDIUM-type finding below this impact is downgraded to LOW
+
 matching:
   fuzzy_threshold: 80         # RapidFuzz WRatio score (0-100) needed to accept a product match (system B)
   # Stage 4 thresholds. Reference: on TRAIN-split true text the lowest 1% of correct matches scored

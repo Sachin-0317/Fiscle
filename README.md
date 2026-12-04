@@ -62,5 +62,18 @@ python scripts\run_eval.py --systems C             # system C end to end (reuses
 - System C = OCR + regex extraction + embedding matching + the naive reconciler. Unit-aware reconciliation arrives with the rule engine (Stage 5).
 - Thresholds in `configs\settings.yaml` were set from the train split only (see the comment there). The name variants are synthetic and come from six spelling styles, so 100% on them does not predict real-world accuracy.
 
+## Rule engine (Stage 5)
+```powershell
+python scripts\eval_rules_oracle.py        # engine on the TRUE documents vs the injected discrepancies (no OCR)
+pytest tests\test_rules.py
+```
+`fiscle\rules\engine.py` reconciles one PO with its GRN(s) and invoice(s) using deterministic rules only:
+- `quantity.py`: PO vs GRN vs invoices in pieces (case <-> piece conversion), partial shipments, several invoices per PO summed. Billed more than received is `QTY_EXCESS`; billed for an item not on the GRN is `BILLED_NOT_RECEIVED`.
+- `price.py`: invoice rate vs agreed PO rate per piece, within `tolerances.price_pct`.
+- `totals.py`: line totals, subtotal and grand total within `tolerances.rounding_rupees`.
+- `gst.py`: rate per HSN from the SKU master, CGST+SGST vs IGST from the supplier/buyer GSTIN state codes, tax arithmetic.
+- `severity.py`: HIGH / MEDIUM / LOW / INFO from the finding type and rupee impact (`severity.*` in settings). The learned cause classifier is not built (first on the cut list).
+Every finding has type, line, expected, actual, rupee impact (pre-tax, positive = overbilled), severity and a plain-language explanation. INFO findings (partial shipment, no GRN, unmatched line) are notes, not discrepancies.
+
 ## Architecture, training, evaluation, app
 To be written in later stages.

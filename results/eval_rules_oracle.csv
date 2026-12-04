@@ -1,0 +1,8 @@
+type,injected,found_correct,false_alarms,missed,precision,recall
+BILLED_NOT_RECEIVED,57,57,0,0,1.0,1.0
+GST_RATE_WRONG,38,38,0,0,1.0,1.0
+GST_TYPE_WRONG,52,52,0,0,1.0,1.0
+PRICE_MISMATCH,50,50,0,0,1.0,1.0
+QTY_EXCESS,35,35,0,0,1.0,1.0
+TOTAL_MISMATCH,41,41,0,0,1.0,1.0
+ALL,273,273,0,0,1.0,1.0
