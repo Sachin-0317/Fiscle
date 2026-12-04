@@ -14,6 +14,16 @@ severity:
   high_rupees: 1000           # pre-tax rupee impact at or above this is always HIGH
   low_rupees: 100             # a MEDIUM-type finding below this impact is downgraded to LOW
 
+plausibility:                 # errors this large are more likely misread numbers than real billing errors
+  max_arithmetic_error_pct: 50   # line/subtotal/total/tax mismatch above this % of the expected amount -> "check" note
+  max_price_deviation_pct: 100   # price more than this % away from the agreed rate -> "check" note
+
+analytics:                    # supplier reliability score = 100 x (1 - penalty); a heuristic, not fitted to data
+  weight_rate: 0.6            # weight of the share of reconciliations with a discrepancy
+  weight_value: 0.4           # weight of the overbilled share of invoiced value
+  value_cap_pct: 5.0          # an overbilled share at or above this counts as the full value penalty
+  min_runs: 3                 # suppliers with fewer reconciliations are marked "low data"
+
 matching:
   fuzzy_threshold: 80         # RapidFuzz WRatio score (0-100) needed to accept a product match (system B)
   # Stage 4 thresholds. Reference: on TRAIN-split true text the lowest 1% of correct matches scored

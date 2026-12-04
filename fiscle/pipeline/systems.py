@@ -46,26 +46,41 @@ def _match_all(matcher, names: list[str]) -> list[tuple[str | None, float]]:
     return many(names) if many else [matcher.match(n) for n in names]
 
 
+def _type_from_number(document_no: str | None) -> str | None:
+    """Deterministic fallback: PO-..., GRN/... and INV-... numbers identify the document type."""
+    head = (document_no or "").strip().upper()
+    return "PO" if head.startswith("PO") else "GRN" if head.startswith("GRN") else "INVOICE" if head.startswith("INV") else None
+
+
 class Pipeline:
     def __init__(self, name: str, extract: Callable[[Path, list[dict]], dict], matcher, reconcile: Callable,
                  ocr: Callable[[Path], list[dict]], data_dir: Path, ocr_name: str, raw_dir: Path) -> None:
         self.name, self._extract, self._matcher, self._reconcile = name, extract, matcher, reconcile
         self._ocr, self.data_dir, self.ocr_name, self.raw_dir = ocr, data_dir, ocr_name, raw_dir
 
+    def read_document(self, img: Path) -> dict:
+        """OCR + extract one page image and match its lines to SKUs."""
+        parsed = self._extract(img, self._ocr(img))
+        if parsed.get("doc_type") is None:                      # title unreadable: the number's prefix still says what it is
+            parsed["doc_type"] = _type_from_number(parsed.get("document_no"))
+        matches = _match_all(self._matcher, [l.get("item_name") or "" for l in parsed["lines"]])
+        for line, (sku, score) in zip(parsed["lines"], matches):
+            line["sku_id"], line["match_score"] = sku, round(score, 4)
+        parsed["file"] = img.name
+        return parsed
+
+    def check(self, docs: list[dict]) -> tuple[list[dict], list[dict]]:
+        """Reconcile read documents of one PO: (discrepancies, informational notes)."""
+        findings = self._reconcile([d for d in docs if d["doc_type"]])
+        return ([f for f in findings if f.get("severity") != "info"],
+                [f for f in findings if f.get("severity") == "info"])
+
     def run_set(self, set_id: str, variant: str) -> dict:
         """Process every document image of one set and reconcile them as one PO / GRN / invoice group."""
-        docs = []
-        for img in sorted((self.data_dir / set_id).glob(f"*.{variant}.jpg")):
-            parsed = self._extract(img, self._ocr(img))
-            matches = _match_all(self._matcher, [l.get("item_name") or "" for l in parsed["lines"]])
-            for line, (sku, score) in zip(parsed["lines"], matches):
-                line["sku_id"], line["match_score"] = sku, round(score, 4)
-            parsed["file"] = img.name
-            docs.append(parsed)
-        findings = self._reconcile([d for d in docs if d["doc_type"]])
+        docs = [self.read_document(img) for img in sorted((self.data_dir / set_id).glob(f"*.{variant}.jpg"))]
+        findings, notes = self.check(docs)
         out = {"system": self.name, "set_id": set_id, "variant": variant, "docs": docs,
-               "findings": [f for f in findings if f.get("severity") != "info"],
-               "notes": [f for f in findings if f.get("severity") == "info"]}
+               "findings": findings, "notes": notes}
         raw = self.raw_dir / f"{self.name}_{self.ocr_name}" / variant / f"{set_id}.json"
         raw.parent.mkdir(parents=True, exist_ok=True)
         raw.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

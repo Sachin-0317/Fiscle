@@ -250,6 +250,21 @@ def test_findings_are_complete_and_sorted_most_severe_first():
     assert f[0].type == "QTY_EXCESS"
 
 
+def test_internally_inconsistent_line_does_not_report_price_or_quantity_findings():
+    """A misread digit that is not a leading-digit artifact (rate 12 instead of 10, total unchanged) must not
+    become an 'overbilling' either. (A stray leading digit is repaired earlier; see test_repair.py.)"""
+    po = doc("PO", [ln("S1", 100, rate=10.0)])
+    grn = doc("GRN", [ln("S1", 100, rate=None, total=None)])
+    misread = ln("S1", 100, rate=12.0, total=1000.0)              # rate misread: 100 x 12 != 1000, total agrees with PO
+    f = run(po, grn, invoice([misread]))
+    assert "PRICE_MISMATCH" not in kinds(f) and "LINE_TOTAL_MISMATCH" in kinds(f)
+    note = one(f, "UNVERIFIED_LINE")
+    assert note.severity == "info" and "price mismatch" in note.explanation and note.line == 1
+    # the same rate with a consistent total is a real price discrepancy and is still reported
+    real = run(po, grn, invoice([ln("S1", 100, rate=12.0)]))
+    assert one(real, "PRICE_MISMATCH").rupee_impact == 200.0 and "UNVERIFIED_LINE" not in kinds(real, True)
+
+
 def test_inr_formatting():
     assert inr(1234567.5) == "₹12,34,567.50" and inr(100) == "₹100.00" and inr(-5) == "-₹5.00"
 

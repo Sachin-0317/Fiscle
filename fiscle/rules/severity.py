@@ -13,7 +13,8 @@ BASE = {"BILLED_NOT_RECEIVED": "high", "QTY_EXCESS": "high",
         "PRICE_MISMATCH": "medium", "GST_RATE_WRONG": "medium", "GST_TYPE_WRONG": "medium",
         "TOTAL_MISMATCH": "medium", "SUBTOTAL_MISMATCH": "medium", "LINE_TOTAL_MISMATCH": "medium",
         "TAX_ARITHMETIC_MISMATCH": "medium",
-        "PARTIAL_SHIPMENT": "info", "OVER_DELIVERY": "info", "NO_GRN": "info", "UNVERIFIED_LINE": "info"}
+        "PARTIAL_SHIPMENT": "info", "OVER_DELIVERY": "info", "NO_GRN": "info", "UNVERIFIED_LINE": "info",
+        "AMOUNT_REPAIRED": "info", "IMPLAUSIBLE_AMOUNT": "info"}
 
 
 def severity_of(kind: str, impact: float, cfg: dict) -> str:

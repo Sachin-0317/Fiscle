@@ -104,5 +104,21 @@ which drops every test set whose content appears in that dataset's train or `tes
 Outputs: `results\eval_<systems>_<ocr>.csv` and `.md` (split by quality clean/skewed/noisy and by seen vs unseen templates), `.manifest.json` (git commit, dataset hash, settings, systems run/skipped) and every raw prediction under `results\raw\<system>_<ocr>\<quality>\<set>.json`. `scripts\eval_rules_oracle.py` and `scripts\eval_matching.py` isolate the rule engine and the matchers from OCR.
 Metrics are micro-averaged over the test sets; `n_set_runs` counts sets x qualities. The main dataset is synthetic.
 
+## Storage, API, UI and analytics (Stage 7)
+```powershell
+python scripts\load_demo.py --n 80 --reset     # optional: reconcile generated sample sets into data\fiscle.db (source = demo)
+streamlit run app\streamlit_app.py             # upload a PO + GRN + invoice, or pick a generated sample set; supplier dashboard
+uvicorn fiscle.api.main:app                    # REST API, interactive docs at http://127.0.0.1:8000/docs
+```
+- **Which system runs:** D (LayoutLMv3 + embeddings + rule engine) when `checkpoints\layoutlmv3\final` exists, otherwise C+R. Override with `FISCLE_SYSTEM`. The Streamlit app and the API share one service layer (`fiscle\pipeline\service.py`) and one SQLite file (`data\fiscle.db`, or `FISCLE_DB`).
+- **Storage** (`fiscle\db\schema.sql`): `suppliers` (identified by GSTIN), `runs`, `documents`, `line_items`, `findings`. A run is one PO with its GRN(s) and invoice(s).
+- **API:** `POST /documents` (PDF/JPG/PNG, first page read), `POST /reconcile {"document_ids": [...]}`, `GET /runs`, `GET /runs/{id}/report`, `GET /analytics/{overview,suppliers,monthly,top-skus,errors}`.
+- **Dashboard** (`fiscle\analytics\queries.py`): discrepancy rate per supplier, estimated pre-tax ₹ overbilled per month, most frequently mismatched SKUs, trend over time, breakdown by error type and a supplier reliability score. The score is `100 x (1 - (0.6 x discrepancy rate + 0.4 x min(overbilled % / 5, 1)))`, a heuristic whose weights live in `configs\settings.yaml`; suppliers with fewer than 3 reconciliations are marked low data.
+- **Demo data is not evaluation data.** Runs loaded by `load_demo.py` are generated documents read by the real pipeline; the dashboard labels them as demo.
+- **Misread numbers (applies to D and the `+R` systems, not the A-C baselines).** Running the pipeline on generated pages showed that docTR merges the rupee sign into about 5% of amounts as a stray leading character, and a leading digit turns a small amount into a huge false "overbilling". The rule engine therefore (1) *repairs* an amount only if dropping its first digit makes the document's own arithmetic consistent (`rules\repair.py`, each repair is reported as a note), (2) replaces price and quantity findings on a line whose quantity x rate disagrees with its own line total by a "please check" note, and (3) turns arithmetic or price errors larger than 50% / 100% of the expected amount (`plausibility` in settings) into a "please check" note, since such errors are far more likely misreads than billing slips. This trades recall on genuinely enormous errors for far fewer false alarms.
+- **Identity and dates:** suppliers are matched by GSTIN within 3 edits or name similarity of at least 90%, because OCR makes one-character errors (a first run of the demo produced 21 "suppliers" from 12); the document type falls back to the document-number prefix when the title is unreadable; dates outside 2000 to next year are discarded as misreads.
+- **Read the dashboard with its trust note:** it quotes the system's measured precision and recall from `results\eval_*.csv` (for D about 15% and 51% on held-out generated documents), so counts and ₹ amounts are indicative, not facts.
+- Limits: one page per document, a PO/GRN/invoice group per reconciliation (grouping uploads by PO reference is left to the user), no authentication.
+
 ## Architecture, training, evaluation, app
 To be written in later stages.

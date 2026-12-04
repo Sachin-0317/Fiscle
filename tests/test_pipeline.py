@@ -82,6 +82,16 @@ def test_raw_predictions_are_saved_and_deterministic(master, data, tmp_path):
     assert path.read_text(encoding="utf-8") == saved
 
 
+def test_document_type_falls_back_to_the_document_number_prefix(master, data, tmp_path):
+    from fiscle.pipeline.systems import Pipeline, _type_from_number
+    assert [_type_from_number(n) for n in ("PO-2026-1711", "GRN/2026/9751", "inv-14207", "XYZ-1", None)] == \
+        ["PO", "GRN", "INVOICE", None, None]
+    untitled = {"doc_type": None, "document_no": "INV-14207", "lines": [], "gstins": []}
+    system = Pipeline("X", lambda img, words: dict(untitled), build_system("C", master, "doctr", data)._matcher,
+                      lambda docs: [], lambda img: [], data, "none", tmp_path)
+    assert system.read_document(data / "set_0001" / "0_PO.clean.jpg")["doc_type"] == "INVOICE"
+
+
 def test_system_d_without_checkpoint_is_unavailable_not_faked(master, data, tmp_path):
     with pytest.raises(SystemUnavailable, match="trained LayoutLMv3 checkpoint"):
         build_system("D", master, "doctr", data, checkpoint=tmp_path / "missing")
